@@ -1,0 +1,97 @@
+[user]
+	name = {{ vars.name }}
+	email = {{ vars.email }}
+	signingkey = {{ exec(command='op read "op://Engineering/Commit Signing Key/public_key"') }} {{ exec(command='op read "op://Engineering/Commit Signing Key/title"') }}
+
+[protocol]
+	version = 2
+
+[commit]
+	gpgSign = true
+	verbose = true
+
+[core]
+	editor = code --wait
+	pager = delta
+	sshCommand = ssh
+	compression = 7
+	whitespace = trailing-space
+
+[gpg]
+	format = ssh
+	program = {{ system_brew_prefix }}/bin/gpg
+
+[gpg "ssh"]
+	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
+	allowedsignersfile = {{ env.HOME }}/.ssh/allowed_signers
+
+[alias]
+	graph = log --all --graph --decorate --oneline
+	l = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+	ignore = "!gi() { local IFS=','; curl -sL https://www.toptal.com/developers/gitignore/api/\"$*\"; }; gi"
+
+[interactive]
+	diffFilter = delta --color-only
+
+[delta]
+	navigate = true  # use n and N to move between diff sections
+
+[merge]
+	conflictStyle = zdiff3
+
+[branch]
+	sort = -committerdate
+
+[tag]
+	sort = -version:refname
+
+[column]
+	ui = auto
+
+[diff]
+	algorithm = histogram
+
+[fetch]
+	prune = true
+
+[pull]
+	rebase = true
+
+[submodule]
+	recurse = true
+
+[rebase]
+	missingCommitsCheck = warn
+	autoSquash = true
+	updateRefs = true
+
+[init]
+	defaultBranch = main
+	defaultRefFormat = reftable
+
+[push]
+	autoSetupRemote = true
+	default = simple
+
+[status]
+	branch = true
+	showStash = true
+
+[maintenance]
+	auto = true
+	strategy = geometric
+
+[maintenance "worktree-prune"]
+	auto = -1
+
+[rerere]
+	enabled = true
+
+[help]
+	autocorrect = prompt
+
+[url "git@github.com:"]
+	insteadOf = https://github.com/
+
+[url "git@gitlab.com:"]
+	insteadOf = https://gitlab.com/

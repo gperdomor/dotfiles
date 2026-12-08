@@ -1,7 +1,8 @@
 {
     "files.associations": {
-        "*.toml.tmpl": "toml",
-        "dot_zprofile": "shellscript",
-        "dot_zshrc": "shellscript"
+        "*.tera": "tera-properties",
+        "zshrc": "shellscript",
+        "zshenv.tera": "tera-shell",
+        "zprofile.tera": "tera-shell"
     }
 }

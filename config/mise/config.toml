@@ -1,0 +1,145 @@
+[tools]
+gh = "latest"
+go = "latest"
+node = { version = "26", postinstall = "npm -g i @nestjs/cli autocannon corepack create-nx-workspace depcheck eslint knip npm-check-updates nx oxfmt oxlint prettier vite-plus" }
+
+[bootstrap.mise_shell_activate]
+zsh = true
+
+[bootstrap.macos]
+command_line_tools = true
+
+[bootstrap.packages]
+### Formulae
+# "brew:cloc" = "latest"  # Statistics utility to count lines of code
+"brew:container-compose" = "latest"
+"brew:container" = "latest"
+"brew:fastfetch" = "latest"
+"brew:git-delta" = "latest"
+"brew:git" = "latest"
+"brew:gitlab-runner" = "latest"
+"brew:glab" = "latest"
+# "brew:k6" = "latest"  # Modern load testing tool, using Go and JavaScript
+# "brew:krunkit" = "latest"  # A CLI tool to start Linux KVM or macOS Hypervisor framework virtual machines using the libkrun platform.
+"brew:mas" = "latest"
+"brew:msedit" = "latest"
+"brew:anomalyco/tap/opencode-v2" = "latest"
+"brew:podman" = "latest"
+"brew:starship" = "latest"
+# "brew:tinygo-org/tools/tinygo" = "latest"
+"brew:tombi" = "latest"
+### Casks
+"brew-cask:1password-cli" = "latest"
+"brew-cask:1password" = "latest"
+"brew-cask:affinity" = "latest"
+# "brew-cask:alcove" = "latest"
+"brew-cask:araxis-merge" = "latest"
+"brew-cask:bruno" = "latest"
+"brew-cask:claude-code" = "latest"
+"brew-cask:claude" = "latest"
+"brew-cask:kylemclaren/tap/container-ui" = "latest"
+"brew-cask:copilot-cli" = "latest"
+# "brew-cask:daisydisk" = "latest"
+"brew-cask:discord" = "latest"
+# "brew-cask:docker-desktop" = "latest"
+"brew-cask:firefox" = "latest"
+"brew-cask:ghostty" = "latest"
+# "brew-cask:git-credential-manager" = "latest"
+"brew-cask:google-chrome" = "latest"
+"brew-cask:homebrew-app" = "latest"
+"brew-cask:iina" = "latest"
+"brew-cask:insomnia" = "latest"
+"brew-cask:jetbrains-toolbox" = "latest"
+"brew-cask:keka" = "latest"
+# "brew-cask:opencode-desktop" = "latest"
+"brew-cask:orbstack" = "latest"
+# "brew-cask:orchard" = "latest"
+"brew-cask:p4v" = "latest"
+# "brew-cask:postman" = "latest"
+"brew-cask:puremac" = "latest"
+"brew-cask:readdle-spark" = "latest"
+"brew-cask:robbietilton-compositor" = "latest"
+"brew-cask:tablepro" = "latest"
+"brew-cask:tower" = "latest"
+"brew-cask:transmission" = "latest"
+# "brew-cask:utm" = "latest"
+"brew-cask:visual-studio-code" = "latest"
+# "brew-cask:vlc" = "latest"
+"brew-cask:vorssaint" = "latest"
+### Fonts
+"brew-cask:font-cascadia-code" = "latest"
+"brew-cask:font-fira-code-nerd-font" = "latest"
+"brew-cask:font-jetbrains-mono-nerd-font" = "latest"
+"brew-cask:font-jetbrains-mono" = "latest"
+### Mas
+# "mas:1032755628" = "latest" # Duplicate File Finder
+"mas:1185488696" = "latest"  # Money
+"mas:1487937127" = "latest"  # Craft
+"mas:1496833156" = "latest"  # Swift Playground
+"mas:1529448980" = "latest"  # Reeder
+"mas:1569813296" = "latest"  # 1Password for Safari
+# "mas:1579200037" = "latest" # Medis
+"mas:310633997" = "latest"  # WhatsApp
+"mas:361285480" = "latest"  # Keynote
+"mas:361304891" = "latest"  # Numbers
+"mas:361309726" = "latest"  # Pages
+# "mas:441258766" = "latest" # Magnet
+"mas:497799835" = "latest"  # Xcode
+"mas:500154009" = "latest"  # Bitdefender Virus Scanner
+"mas:6746662575" = "latest"  # Pixelmator Pro
+# "mas:803453959" = "latest"  # Slack
+# "mas:985367838" = "latest" # Microsoft Outlook
+
+[bootstrap.repos]
+"{{ vars.repos_dir}}/github.com/gperdomor/dotfiles" = { url = "https://github.com/gperdomor/dotfiles.git" }
+"{{ vars.repos_dir}}/github.com/gperdomor/oss" = { url = "https://github.com/gperdomor/oss.git" }
+
+[bootstrap.ssh.config."github.com"]
+hostname = "github.com"
+identity_file = "~/.ssh/github.pub"
+identities_only = true
+
+[bootstrap.ssh.config."gitlab.com"]
+hostname = "gitlab.com"
+identity_file = "~/.ssh/gitlab.pub"
+identities_only = true
+
+[bootstrap.ssh.config."*"]
+identity_agent = "1password"
+
+[tasks.bootstrap]
+run = "node --version"
+
+[dotfiles]
+root = "{{ vars.repos_dir}}/github.com/gperdomor/dotfiles"
+"~/.config/ghostty/config.ghostty" = { source = "{{ dotfiles.root}}/config/ghostty/config.ghostty", mode = "symlink" }
+"~/.config/npm/.npmrc" = { source = "{{ dotfiles.root}}/config/npm/npmrc.tera", mode = "template" }
+"~/.config/starship/config.toml" = { source = "{{ dotfiles.root}}/config/starship/config.toml", mode = "symlink" }
+"~/.gitconfig" = { source = "{{ dotfiles.root}}/config/git/config.tera", mode = "template" }
+"~/.gitingore" = { source = "{{ dotfiles.root}}/config/git/ignore", mode = "symlink" }
+"~/.zprofile" = { source = "{{ dotfiles.root}}/home/zprofile.tera", mode = "template" }
+"~/.zshenv" = { source = "{{ dotfiles.root}}/home/zshenv.tera", mode = "template" }
+"~/.zshrc" = { source = "{{ dotfiles.root}}/home/zshrc", mode = "symlink" }
+# ssh configuration files
+"~/.allowed_signers" = { source = "{{ dotfiles.root}}/config/ssh/allowed_signers.tera", mode = "template" }
+"~/.ssh/github.pub" = { source = "{{ dotfiles.root}}/config/ssh/github.pub.tera", mode = "template" }
+"~/.ssh/gitlab.pub" = { source = "{{ dotfiles.root}}/config/ssh/gitlab.pub.tera", mode = "template" }
+
+[vars.name]
+prompt = "What is your name?"
+required = true
+
+[vars.email]
+prompt = "What is your email?"
+required = true
+
+[vars.github-profile-url]
+prompt = "What is your GitHub profile URL?"
+default = "https://github.com/gperdomor"
+
+[vars.repos_dir]
+prompt = "Where should repositories be cloned?"
+default = "~/Developer"
+
+[settings]
+idiomatic_version_file_enable_tools = ["node"]

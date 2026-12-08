@@ -1,0 +1,5 @@
+export PATH="$HOME/.local/bin:$PATH"
+export COREPACK_HOME="{{ xdg_cache_home }}/node/corepack"
+export NODE_REPL_HISTORY="{{ xdg_data_home }}/node_repl_history"
+export NPM_CONFIG_USERCONFIG="{{ xdg_config_home }}/npm/.npmrc"
+export STARSHIP_CONFIG_HOME="{{ xdg_config_home }}/starship/config.toml"

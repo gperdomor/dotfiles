@@ -1,0 +1,4 @@
+eval "$({{ system_brew_prefix }}/bin/brew shellenv zsh)"
+# >>> mise:activate >>> managed by mise — do not edit between markers
+eval "$(mise activate zsh --shims)"
+# <<< mise:activate <<<

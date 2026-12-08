@@ -1,7 +1,5 @@
 #!/bin/bash
 
-# filepath: /Users/gperdomor/.local/share/chezmoi/.install-prerequisites.sh
-
 set -euo pipefail
 
 # Color codes for output
@@ -275,41 +273,8 @@ guide_1password_setup() {
     fi
 }
 
-# Install additional useful tools
-install_additional_tools() {
-    local tools=(
-        "chezmoi"
-        "git"
-    )
 
-    echo
-    log_info "Installing additional development tools..."
 
-    for tool in "${tools[@]}"; do
-        if command_exists "$tool"; then
-            log_success "$tool is already installed"
-        else
-            log_info "Installing $tool..."
-            if brew install "$tool"; then
-                log_success "$tool installed successfully"
-            else
-                log_warning "Failed to install $tool (continuing anyway)"
-            fi
-        fi
-    done
-}
-
-# Update Homebrew and cleanup
-update_homebrew() {
-    echo
-    log_info "Updating Homebrew and cleaning up..."
-
-    if brew update && brew upgrade && brew cleanup; then
-        log_success "Homebrew updated and cleaned up"
-    else
-        log_warning "Homebrew update/cleanup had some issues (continuing anyway)"
-    fi
-}
 
 # Initialize dotfiles with chezmoi
 initialize_dotfiles() {
@@ -355,10 +320,7 @@ initialize_dotfiles() {
 
 # Main execution
 main() {
-    show_script_header "🏠 Starting automated macOS dotfiles setup"
-
-    # Check environment
-    check_macos
+    show_script_header "🏠 Starting automated setup"
 
     # Install system prerequisites
     install_xcode_tools
@@ -367,10 +329,6 @@ main() {
     # Install applications and tools
     install_1password_app
     install_1password_cli
-    install_additional_tools
-
-    # Update system
-    update_homebrew
 
     # Setup 1Password integration
     guide_1password_setup
@@ -385,8 +343,6 @@ main() {
     echo "  ✅ Xcode Command Line Tools"
     echo "  ✅ Homebrew package manager"
     echo "  ✅ 1Password app and CLI"
-    echo "  ✅ Git version control"
-    echo "  ✅ Chezmoi dotfiles manager"
     echo "  ✅ All configs was applied from the repository gperdomor/dotfiles"
     echo
     log_title "🚀 Next Steps:"
