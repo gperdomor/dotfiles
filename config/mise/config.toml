@@ -124,6 +124,11 @@ root = "{{ vars.repos_dir}}/github.com/gperdomor/dotfiles"
 "~/.allowed_signers" = { source = "{{ dotfiles.root}}/config/ssh/allowed_signers.tera", mode = "template" }
 "~/.ssh/github.pub" = { source = "{{ dotfiles.root}}/config/ssh/github.pub.tera", mode = "template" }
 "~/.ssh/gitlab.pub" = { source = "{{ dotfiles.root}}/config/ssh/gitlab.pub.tera", mode = "template" }
+# 1Password SSH agent configuration
+"~/.config/1Password/ssh/agent.toml/additional-vaults" = { block = '''
+[[ssh-keys]]
+vault = "Engineering"
+''' }
 
 [vars.name]
 prompt = "What is your name?"
