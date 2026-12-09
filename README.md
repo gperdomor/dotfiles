@@ -3,6 +3,7 @@
 Personal machine setup and dotfiles, managed with [mise](https://mise.jdx.dev) (`mise bootstrap` + `[dotfiles]`), with secrets and SSH keys served by [1Password](https://1password.com).
 
 [![CI](https://github.com/gperdomor/dotfiles/actions/workflows/ci.yml/badge.svg)](https://github.com/gperdomor/dotfiles/actions/workflows/ci.yml)
+[![1Password](https://img.shields.io/badge/1Password-CLI%20Integration-0099cc?logo=1password)](https://1password.com/downloads/command-line/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ## Quick start
