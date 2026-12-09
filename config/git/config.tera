@@ -13,7 +13,6 @@
 [core]
 	editor = code --wait
 	pager = delta
-	excludesFile = {{ env.HOME }}/.gitignore
 	compression = 7
 	whitespace = trailing-space
 
