@@ -137,7 +137,7 @@ default = "Gustavo Perdomo"
 prompt = "What is your email?"
 default = "gperdomor@gmail.com"
 
-[vars.github-profile-url]
+[vars.githubProfileUrl]
 prompt = "What is your GitHub profile URL?"
 default = "https://github.com/gperdomor"
 
