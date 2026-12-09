@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+        with:
+          install: false
+      - name: Lint install script
+        run: mise x shellcheck@latest -- shellcheck install.sh
+      - name: Lint TOML
+        run: mise x tombi@latest -- tombi lint config/mise/*.toml config/starship/config.toml

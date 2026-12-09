@@ -13,7 +13,7 @@
 [core]
 	editor = code --wait
 	pager = delta
-	sshCommand = ssh
+	excludesFile = {{ env.HOME }}/.gitignore
 	compression = 7
 	whitespace = trailing-space
 
@@ -22,8 +22,12 @@
 	program = {{ system_brew_prefix }}/bin/gpg
 
 [gpg "ssh"]
+{% if os() == "macos" %}
 	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
-	allowedsignersfile = {{ env.HOME }}/.ssh/allowed_signers
+{% else %}
+	program = /opt/1Password/op-ssh-sign
+{% endif %}
+	allowedsignersfile = {{ env.HOME }}/.allowed_signers
 
 [alias]
 	graph = log --all --graph --decorate --oneline

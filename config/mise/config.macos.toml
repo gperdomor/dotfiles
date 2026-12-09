@@ -1,0 +1,54 @@
+# Loaded only on macOS (auto_env in miserc.toml)
+
+[bootstrap.packages]
+### Formulae
+"brew:container-compose" = "latest"
+"brew:container" = "latest"
+"brew:mas" = "latest"
+### Casks
+"brew-cask:1password-cli" = "latest"
+"brew-cask:1password" = "latest"
+"brew-cask:affinity" = "latest"
+"brew-cask:araxis-merge" = "latest"
+"brew-cask:bruno" = "latest"
+"brew-cask:claude-code" = "latest"
+"brew-cask:claude" = "latest"
+"brew-cask:kylemclaren/tap/container-ui" = "latest"
+"brew-cask:copilot-cli" = "latest"
+"brew-cask:discord" = "latest"
+"brew-cask:firefox" = "latest"
+"brew-cask:ghostty" = "latest"
+"brew-cask:google-chrome" = "latest"
+"brew-cask:homebrew-app" = "latest"
+"brew-cask:iina" = "latest"
+"brew-cask:insomnia" = "latest"
+"brew-cask:jetbrains-toolbox" = "latest"
+"brew-cask:keka" = "latest"
+"brew-cask:orbstack" = "latest"
+"brew-cask:p4v" = "latest"
+"brew-cask:puremac" = "latest"
+"brew-cask:readdle-spark" = "latest"
+"brew-cask:robbietilton-compositor" = "latest"
+"brew-cask:tablepro" = "latest"
+"brew-cask:tower" = "latest"
+"brew-cask:transmission" = "latest"
+"brew-cask:visual-studio-code" = "latest"
+"brew-cask:vorssaint" = "latest"
+### Fonts
+"brew-cask:font-cascadia-code" = "latest"
+"brew-cask:font-fira-code-nerd-font" = "latest"
+"brew-cask:font-jetbrains-mono-nerd-font" = "latest"
+"brew-cask:font-jetbrains-mono" = "latest"
+### Mas
+"mas:1185488696" = "latest"  # Money
+"mas:1487937127" = "latest"  # Craft
+"mas:1496833156" = "latest"  # Swift Playground
+"mas:1529448980" = "latest"  # Reeder
+"mas:1569813296" = "latest"  # 1Password for Safari
+"mas:310633997" = "latest"  # WhatsApp
+"mas:361285480" = "latest"  # Keynote
+"mas:361304891" = "latest"  # Numbers
+"mas:361309726" = "latest"  # Pages
+"mas:497799835" = "latest"  # Xcode
+"mas:500154009" = "latest"  # Bitdefender Virus Scanner
+"mas:6746662575" = "latest"  # Pixelmator Pro

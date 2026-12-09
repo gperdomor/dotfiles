@@ -3,8 +3,8 @@
 # Bootstrap a new macOS or Linux machine with gperdomor/dotfiles.
 #
 # Steps:
-#   1. OS prerequisites (Xcode CLI tools on macOS, build tools on Linux)
-#   2. Homebrew
+#   1. OS prerequisites (build tools on Linux)
+#   2. Homebrew (installs the Xcode Command Line Tools on macOS)
 #   3. Mac App Store sign-in (macOS only)
 #   4. 1Password app + 1Password CLI (via Homebrew)
 #   5. mise (official installer)
@@ -99,35 +99,6 @@ load_brew_env() {
 }
 
 # ─── macOS prerequisites ────────────────────────────────────────────────────
-
-install_xcode_tools() {
-    log_info "Checking Xcode Command Line Tools..."
-
-    if xcode-select -p >/dev/null 2>&1; then
-        log_success "Xcode Command Line Tools are already installed at: $(xcode-select -p)"
-        return 0
-    fi
-
-    log_info "Installing Xcode Command Line Tools..."
-    log_warning "Complete the installation in the dialog that appears."
-    xcode-select --install >/dev/null 2>&1 || true
-
-    local max_attempts=270 # 45 minutes
-    local attempt=0
-    until xcode-select -p >/dev/null 2>&1; do
-        if [[ $attempt -ge $max_attempts ]]; then
-            echo
-            log_error "Timed out waiting for Xcode Command Line Tools"
-            log_info "Install them manually with 'xcode-select --install' and re-run this script"
-            exit 1
-        fi
-        echo -n "."
-        sleep 10
-        attempt=$((attempt + 1))
-    done
-    echo
-    log_success "Xcode Command Line Tools installed successfully"
-}
 
 sign_in_app_store() {
     echo
@@ -302,7 +273,8 @@ bootstrap_dotfiles() {
     if ! mise bootstrap \
         --from "$DOTFILES_REPO" \
         --from-dir "$DOTFILES_DIR" \
-        --config-dir "$MISE_CONFIG_DIR"; then
+        --config-dir "$MISE_CONFIG_DIR" \
+        --prompt-vars; then
         log_error "mise bootstrap failed"
         log_info "Re-run it manually with:"
         log_info "  mise bootstrap --from $DOTFILES_REPO --from-dir $DOTFILES_DIR --config-dir $MISE_CONFIG_DIR --prompt-vars"
@@ -319,9 +291,7 @@ main() {
     detect_os
 
     # System prerequisites
-    if [[ "$OS" == "macos" ]]; then
-        install_xcode_tools
-    else
+    if [[ "$OS" == "linux" ]]; then
         install_linux_prerequisites
     fi
     install_homebrew
@@ -342,7 +312,7 @@ main() {
 
     log_info "What was installed:"
     if [[ "$OS" == "macos" ]]; then
-        echo "  ✅ Xcode Command Line Tools"
+        echo "  ✅ Xcode Command Line Tools (via Homebrew)"
     else
         echo "  ✅ Linux build prerequisites"
     fi
