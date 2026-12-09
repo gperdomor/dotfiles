@@ -11,43 +11,27 @@ readonly CYAN='\033[0;36m'
 readonly BOLD='\033[1m'
 readonly NC='\033[0m' # No Color
 
-# Logging functions
-log_info() {
-    echo -e "${BLUE}ℹ️  $1${NC}"
-}
+OS=""
 
-log_success() {
-    echo -e "${GREEN}✅  $1${NC}"
-}
+# ─── Logging ────────────────────────────────────────────────────────────────
 
-log_warning() {
-    echo -e "${YELLOW}⚠️  $1${NC}"
-}
+log_info()    { echo -e "${BLUE}ℹ️  $1${NC}"; }
+log_success() { echo -e "${GREEN}✅  $1${NC}"; }
+log_warning() { echo -e "${YELLOW}⚠️  $1${NC}"; }
+log_error()   { echo -e "${RED}❌ $1${NC}" >&2; }
+log_header()  { echo -e "${BOLD}${CYAN}$1${NC}"; }
+log_title()   { echo -e "${BLUE}$1${NC}"; }
 
-log_error() {
-    echo -e "${RED}❌ $1${NC}" >&2
-}
-
-log_header() {
-    echo -e "${BOLD}${CYAN}$1${NC}"
-}
-
-log_title() {
-    echo -e "${BLUE}$1${NC}"
-}
-
-# Show script header with title and version
 show_script_header() {
-    local title="$1"
-
     echo
     log_header "═══════════════════════════════════════════════════════════════"
-    log_header "$title"
+    log_header "$1"
     log_header "═══════════════════════════════════════════════════════════════"
     echo
 }
 
-# Check if command exists
+# ─── Helpers ────────────────────────────────────────────────────────────────
+
 command_exists() {
     command -v "$1" >/dev/null 2>&1
 }
@@ -159,7 +143,7 @@ install_homebrew() {
 
 # Install 1Password desktop app
 install_1password_app() {
-    if [[ -d "/Applications/1Password.app" ]]; then
+    if onepassword_app_installed; then
         log_success "1Password app is already installed"
         return 0
     fi
@@ -168,18 +152,19 @@ install_1password_app() {
     log_info "Installing 1Password desktop app..."
     if brew install --cask 1password; then
         log_success "1Password app installed successfully"
+    elif [[ "$OS" == "linux" ]]; then
+        log_warning "Could not install the 1Password app with Homebrew on Linux"
+        log_info "Install it from https://1password.com/downloads/linux and continue"
+        pause "Press Enter once 1Password is installed..."
     else
         log_error "Failed to install 1Password app"
         exit 1
     fi
 }
 
-# Install 1Password CLI
 install_1password_cli() {
     if command_exists op; then
-        local version
-        version=$(op --version 2>/dev/null || echo "unknown")
-        log_success "1Password CLI is already installed (version: $version)"
+        log_success "1Password CLI is already installed (version: $(op --version 2>/dev/null || echo unknown))"
         return 0
     fi
 
@@ -187,6 +172,10 @@ install_1password_cli() {
     log_info "Installing 1Password CLI..."
     if brew install 1password-cli; then
         log_success "1Password CLI installed successfully"
+    elif [[ "$OS" == "linux" ]]; then
+        log_warning "Could not install the 1Password CLI with Homebrew on Linux"
+        log_info "Install it from https://developer.1password.com/docs/cli/get-started/ and continue"
+        pause "Press Enter once the 1Password CLI is installed..."
     else
         log_error "Failed to install 1Password CLI"
         exit 1
@@ -218,7 +207,7 @@ guide_1password_setup() {
     log_info "Setting up 1Password integration..."
     echo
     echo "💡 Please complete the following steps:"
-    echo "  1. Open 1Password desktop app"
+    echo "  1. Open the 1Password desktop app"
     echo "  2. Sign in to all your accounts"
     echo "  3. Go to Settings → Developer"
     echo "  4. Enable 'Integrate with 1Password CLI'"
@@ -251,11 +240,9 @@ guide_1password_setup() {
         op account list --format=table 2>/dev/null || echo "   (Unable to list accounts - this is normal for some configurations)"
     else
         log_warning "1Password CLI integration test failed"
-        echo
         echo "Troubleshooting tips:"
-        echo "  • Make sure 1Password desktop app is running"
+        echo "  • Make sure the 1Password desktop app is running and unlocked"
         echo "  • Verify CLI integration is enabled in Settings → Developer"
-        echo "  • Try restarting the 1Password app"
         echo "  • Check that you're signed in to at least one account"
         echo
 
@@ -318,42 +305,51 @@ initialize_dotfiles() {
     fi
 }
 
-# Main execution
+# ─── Main ───────────────────────────────────────────────────────────────────
+
 main() {
     show_script_header "🏠 Starting automated setup"
 
-    # Install system prerequisites
-    install_xcode_tools
-    install_homebrew
+    detect_os
 
-    # Install applications and tools
+    # System prerequisites
+    if [[ "$OS" == "macos" ]]; then
+        install_xcode_tools
+    else
+        install_linux_prerequisites
+    fi
+    install_homebrew
+    if [[ "$OS" == "macos" ]]; then
+        sign_in_app_store
+    fi
+
+    # 1Password
     install_1password_app
     install_1password_cli
-
-    # Setup 1Password integration
-    guide_1password_setup
+    setup_1password
 
     # Initialize dotfiles
     initialize_dotfiles
 
-    echo
     show_script_header "✅ Installation script completed successfully!"
 
     log_info "What was installed:"
-    echo "  ✅ Xcode Command Line Tools"
-    echo "  ✅ Homebrew package manager"
+    if [[ "$OS" == "macos" ]]; then
+        echo "  ✅ Xcode Command Line Tools"
+    else
+        echo "  ✅ Linux build prerequisites"
+    fi
+    echo "  ✅ Homebrew"
     echo "  ✅ 1Password app and CLI"
-    echo "  ✅ All configs was applied from the repository gperdomor/dotfiles"
+    echo "  ✅ mise"
+    echo "  ✅ Dotfiles from $DOTFILES_REPO (in $DOTFILES_DIR)"
     echo
     log_title "🚀 Next Steps:"
     echo "  • Open a new terminal to load your new shell configuration"
-    echo "  • Run 'chezmoi apply' to apply any future dotfiles changes"
-    echo "  • Customize your setup by editing files in ~/.local/share/chezmoi"
+    echo "  • Edit your configuration in $DOTFILES_DIR"
     echo
 }
 
-# Trap errors and cleanup
 trap 'log_error "Script failed on line $LINENO"' ERR
 
-# Run main function
 main "$@"

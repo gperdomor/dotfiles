@@ -130,21 +130,21 @@ root = "{{ vars.repos_dir}}/github.com/gperdomor/dotfiles"
 vault = "Engineering"
 ''' }
 
-[vars.name]
-prompt = "What is your name?"
-required = true
+# [vars.name]
+# prompt = "What is your name?"
+# required = true
 
-[vars.email]
-prompt = "What is your email?"
-required = true
+# [vars.email]
+# prompt = "What is your email?"
+# required = true
 
-[vars.github-profile-url]
-prompt = "What is your GitHub profile URL?"
-default = "https://github.com/gperdomor"
+# [vars.github-profile-url]
+# prompt = "What is your GitHub profile URL?"
+# default = "https://github.com/gperdomor"
 
-[vars.repos_dir]
-prompt = "Where should repositories be cloned?"
-default = "~/Developer"
+# [vars.repos_dir]
+# prompt = "Where should repositories be cloned?"
+# default = "~/Developer"
 
 [settings]
 idiomatic_version_file_enable_tools = ["node"]
