@@ -111,7 +111,6 @@ identity_agent = "1password"
 run = "node --version"
 
 [dotfiles]
-root = "~/.dotfiles"
 "~/.config/ghostty/config.ghostty" = { source = "config/ghostty/config.ghostty", mode = "symlink" }
 "~/.config/npm/.npmrc" = { source = "config/npm/npmrc.tera", mode = "template" }
 "~/.config/starship/config.toml" = { source = "config/starship/config.toml", mode = "symlink" }
