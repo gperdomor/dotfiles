@@ -1,7 +1,7 @@
 [tools]
 gh = "latest"
 go = "latest"
-node = { version = "26", postinstall = "npm -g i @nestjs/cli autocannon corepack create-nx-workspace depcheck eslint knip npm-check-updates nx oxfmt oxlint prettier vite-plus" }
+node = { version = "{{ vars.node_version }}", postinstall = "npm -g i @nestjs/cli autocannon corepack create-nx-workspace depcheck eslint knip npm-check-updates nx oxfmt oxlint prettier vite-plus" }
 
 [bootstrap.mise_shell_activate]
 zsh = true
@@ -129,21 +129,12 @@ run = "node --version"
 vault = "Engineering"
 ''' }
 
-[vars.name]
-prompt = "What is your name?"
-default = "Gustavo Perdomo"
-
-[vars.email]
-prompt = "What is your email?"
-default = "gperdomor@gmail.com"
-
-[vars.githubProfileUrl]
-prompt = "What is your GitHub profile URL?"
-default = "https://github.com/gperdomor"
-
-[vars.repos_dir]
-prompt = "Where should repositories be cloned?"
-default = "~/Developer"
+[vars]
+name = { prompt = "What is your name?", required = true }
+email = { prompt = "What is your email?", required = true }
+github_profile = { prompt = "What is your GitHub profile URL?", default = "https://github.com/gperdomor" }
+repos_dir = { prompt = "Where should repositories be cloned?", default = "~/Developer" }
+node_version = { prompt = "What version of Node.js should be used?", default = "26" }
 
 [settings]
 idiomatic_version_file_enable_tools = ["node"]

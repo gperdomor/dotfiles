@@ -1,6 +1,20 @@
-#!/bin/bash
+#!/usr/bin/env bash
+#
+# Bootstrap a new macOS or Linux machine with gperdomor/dotfiles.
+#
+# Steps:
+#   1. OS prerequisites (Xcode CLI tools on macOS, build tools on Linux)
+#   2. Homebrew
+#   3. Mac App Store sign-in (macOS only)
+#   4. 1Password app + 1Password CLI (via Homebrew)
+#   5. mise (official installer)
+#   6. mise bootstrap from the dotfiles repository
 
 set -euo pipefail
+
+readonly DOTFILES_REPO="https://github.com/gperdomor/dotfiles.git"
+readonly DOTFILES_DIR="$HOME/.dotfiles"
+readonly MISE_CONFIG_DIR="config/mise"
 
 # Color codes for output
 readonly RED='\033[0;31m'
@@ -36,112 +50,149 @@ command_exists() {
     command -v "$1" >/dev/null 2>&1
 }
 
-# Check if we're on macOS
-check_macos() {
-    if [[ "$(uname -s)" != "Darwin" ]]; then
-        log_error "This script is designed for macOS only"
-        log_info "Current OS: $(uname -s)"
-        exit 1
+# Wait for Enter. Reads from /dev/tty so it also works with `curl ... | bash`.
+pause() {
+    local message="${1:-Press Enter to continue...}"
+    if [[ -r /dev/tty ]]; then
+        read -r -p "$message" < /dev/tty || true
+    else
+        log_warning "No terminal available to wait for input, continuing..."
+        sleep 3
     fi
 }
 
-# Install Xcode Command Line Tools
+# Ask a yes/no question. Returns 0 on yes, 1 otherwise (default: no).
+confirm() {
+    local reply=""
+    if [[ -r /dev/tty ]]; then
+        read -r -p "$1 (y/N): " reply < /dev/tty || true
+    fi
+    [[ "$reply" =~ ^[Yy]$ ]]
+}
+
+detect_os() {
+    case "$(uname -s)" in
+        Darwin) OS="macos" ;;
+        Linux)  OS="linux" ;;
+        *)
+            log_error "Unsupported OS: $(uname -s). Only macOS and Linux are supported."
+            exit 1
+            ;;
+    esac
+    log_info "Detected OS: $OS ($(uname -m))"
+}
+
+# Load Homebrew into the current shell session
+load_brew_env() {
+    local candidate
+    for candidate in \
+        /opt/homebrew/bin/brew \
+        /usr/local/bin/brew \
+        /home/linuxbrew/.linuxbrew/bin/brew \
+        "$HOME/.linuxbrew/bin/brew"; do
+        if [[ -x "$candidate" ]]; then
+            eval "$("$candidate" shellenv)"
+            return 0
+        fi
+    done
+    return 1
+}
+
+# ─── macOS prerequisites ────────────────────────────────────────────────────
+
 install_xcode_tools() {
     log_info "Checking Xcode Command Line Tools..."
 
-    # Check if Xcode Command Line Tools are already installed
     if xcode-select -p >/dev/null 2>&1; then
-        local xcode_path
-        xcode_path=$(xcode-select -p)
-        log_success "Xcode Command Line Tools are already installed at: $xcode_path"
+        log_success "Xcode Command Line Tools are already installed at: $(xcode-select -p)"
         return 0
     fi
 
     log_info "Installing Xcode Command Line Tools..."
-    log_warning "This may take a while and will require user interaction..."
-    echo
+    log_warning "Complete the installation in the dialog that appears."
+    xcode-select --install >/dev/null 2>&1 || true
 
-    # Install Xcode Command Line Tools
-    if xcode-select --install 2>/dev/null; then
-        log_info "Xcode Command Line Tools installation initiated"
-        echo
-        echo "Please complete the installation in the popup dialog that appeared."
-        echo "The installation may take several minutes depending on your internet connection."
-        echo
-
-        # Wait for installation to complete
-        log_info "Waiting for Xcode Command Line Tools installation to complete..."
-
-        # Check every 10 seconds if installation is complete
-        local max_attempts=270  # 45 minutes maximum
-        local attempt=0
-
-        while ! xcode-select -p >/dev/null 2>&1; do
-            if [[ $attempt -ge $max_attempts ]]; then
-                log_error "Xcode Command Line Tools installation timed out"
-                log_info "Please install manually and run this script again"
-                exit 1
-            fi
-
-            echo -n "."
-            sleep 10
-            ((attempt++))
-        done
-
-        echo
-        log_success "Xcode Command Line Tools installed successfully!"
-
-        # Accept the license if needed
-        if ! sudo xcodebuild -license accept 2>/dev/null; then
-            log_warning "Could not automatically accept Xcode license"
-            log_info "You may need to run 'sudo xcodebuild -license accept' manually"
-        fi
-
-    else
-        # Handle the case where installation dialog is already open or other issues
-        local exit_code=$?
-        if [[ $exit_code -eq 1 ]]; then
-            log_warning "Xcode Command Line Tools installation dialog may already be open"
-            log_info "Please complete the installation and press Enter to continue..."
-            read -r
-
-            # Check again if tools are now installed
-            if xcode-select -p >/dev/null 2>&1; then
-                log_success "Xcode Command Line Tools are now installed!"
-            else
-                log_error "Xcode Command Line Tools installation failed"
-                log_info "Please install manually using: xcode-select --install"
-                exit 1
-            fi
-        else
-            log_error "Failed to initiate Xcode Command Line Tools installation"
+    local max_attempts=270 # 45 minutes
+    local attempt=0
+    until xcode-select -p >/dev/null 2>&1; do
+        if [[ $attempt -ge $max_attempts ]]; then
+            echo
+            log_error "Timed out waiting for Xcode Command Line Tools"
+            log_info "Install them manually with 'xcode-select --install' and re-run this script"
             exit 1
         fi
-    fi
+        echo -n "."
+        sleep 10
+        attempt=$((attempt + 1))
+    done
+    echo
+    log_success "Xcode Command Line Tools installed successfully"
 }
 
-# Install Homebrew if not present
+sign_in_app_store() {
+    echo
+    log_info "Mac App Store sign-in"
+    echo
+    echo "💡 Please sign in to the Mac App Store with your Apple ID."
+    echo "   This is required to install App Store apps during bootstrap."
+    echo
+    open -a "App Store" || log_warning "Could not open the App Store automatically"
+    pause "Press Enter once you are signed in to the App Store..."
+    log_success "App Store sign-in step completed"
+}
+
+# ─── Linux prerequisites ────────────────────────────────────────────────────
+
+install_linux_prerequisites() {
+    log_info "Installing Linux prerequisites (build tools, curl, git)..."
+
+    if command_exists apt-get; then
+        sudo apt-get update
+        sudo apt-get install -y build-essential procps curl file git
+    elif command_exists dnf; then
+        sudo dnf group install -y development-tools || sudo dnf groupinstall -y 'Development Tools'
+        sudo dnf install -y procps-ng curl file git
+    elif command_exists pacman; then
+        sudo pacman -Sy --needed --noconfirm base-devel procps-ng curl file git
+    else
+        log_warning "Unknown package manager. Make sure build tools, curl, file and git are installed."
+        return 0
+    fi
+
+    log_success "Linux prerequisites installed"
+}
+
+# ─── Homebrew ───────────────────────────────────────────────────────────────
+
 install_homebrew() {
-    if command_exists brew; then
+    if command_exists brew || load_brew_env; then
         log_success "Homebrew is already installed"
         return 0
     fi
 
     log_info "Installing Homebrew..."
-    if /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; then
-        log_success "Homebrew installed successfully"
-
-        # Add Homebrew to PATH for Apple Silicon Macs
-        if [[ -f "/opt/homebrew/bin/brew" ]]; then
-            eval "$(/opt/homebrew/bin/brew shellenv)"
-        fi
-    else
+    if ! /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; then
         log_error "Failed to install Homebrew"
         exit 1
     fi
+
+    if ! load_brew_env; then
+        log_error "Homebrew was installed but 'brew' could not be found"
+        exit 1
+    fi
+    log_success "Homebrew installed successfully"
 }
 
-# Install 1Password desktop app
+# ─── 1Password ──────────────────────────────────────────────────────────────
+
+onepassword_app_installed() {
+    if [[ "$OS" == "macos" ]]; then
+        [[ -d "/Applications/1Password.app" ]]
+    else
+        command_exists 1password
+    fi
+}
+
 install_1password_app() {
     if onepassword_app_installed; then
         log_success "1Password app is already installed"
@@ -182,27 +233,7 @@ install_1password_cli() {
     fi
 }
 
-# Check 1Password CLI integration
-check_1password_integration() {
-    log_info "Checking 1Password CLI integration..."
-
-    if ! command_exists op; then
-        log_error "1Password CLI not found after installation"
-        return 1
-    fi
-
-    # Test if we can access 1Password
-    if op account list >/dev/null 2>&1; then
-        log_success "1Password CLI integration is working"
-        return 0
-    else
-        log_warning "1Password CLI integration may not be properly configured"
-        return 1
-    fi
-}
-
-# Interactive setup guidance
-guide_1password_setup() {
+setup_1password() {
     echo
     log_info "Setting up 1Password integration..."
     echo
@@ -214,31 +245,16 @@ guide_1password_setup() {
     echo "  5. Enable 'Use the SSH Agent'"
     echo
 
-    # Wait for user confirmation with proper input handling
-    if [[ -t 0 ]]; then
-        # Interactive terminal
-        read -p "Press Enter when you've completed the setup above..." -r < /dev/tty
-    else
-        # Non-interactive (e.g., curl | bash)
-        echo "Press Enter when you've completed the setup above..."
-        read -r < /dev/tty || {
-            log_warning "Unable to wait for user input in non-interactive mode"
-            log_info "Continuing with 1Password integration test..."
-            sleep 3
-        }
-    fi
-    echo
-
-    # Test the integration
-    log_info "Testing 1Password CLI integration..."
-    if op account list >/dev/null 2>&1; then
-        log_success "1Password CLI integration is working correctly!"
-
-        # Show available accounts
+    while true; do
+        pause "Press Enter when you've completed the setup above..."
         echo
-        log_info "Available 1Password accounts:"
-        op account list --format=table 2>/dev/null || echo "   (Unable to list accounts - this is normal for some configurations)"
-    else
+        log_info "Testing 1Password CLI integration..."
+
+        if command_exists op && op account list >/dev/null 2>&1; then
+            log_success "1Password CLI integration is working"
+            return 0
+        fi
+
         log_warning "1Password CLI integration test failed"
         echo "Troubleshooting tips:"
         echo "  • Make sure the 1Password desktop app is running and unlocked"
@@ -246,63 +262,53 @@ guide_1password_setup() {
         echo "  • Check that you're signed in to at least one account"
         echo
 
-        if [[ -t 0 ]]; then
-            # Interactive terminal
-            read -p "Would you like to try the test again? (y/N): " -r < /dev/tty
-            if [[ $REPLY =~ ^[Yy]$ ]]; then
-                check_1password_integration
-            fi
-        else
-            # Non-interactive mode
-            log_info "Running in non-interactive mode, skipping retry prompt"
-            log_info "You can run 'op account list' manually to test integration later"
-        fi
-    fi
-}
-
-
-
-
-# Initialize dotfiles with chezmoi
-initialize_dotfiles() {
-    echo
-    log_info "Initializing dotfiles with chezmoi..."
-
-    if [[ -d "$HOME/.local/share/chezmoi" ]]; then
-        log_warning "Chezmoi directory already exists"
-
-        if [[ -t 0 ]]; then
-            # Interactive terminal
-            read -p "Do you want to reinitialize? This will backup existing config. (y/N): " -r < /dev/tty
-        else
-            # Non-interactive mode
-            echo "Do you want to reinitialize? This will backup existing config. (y/N):"
-            read -r < /dev/tty || {
-                log_info "Running in non-interactive mode, skipping reinitialization"
-                return 0
-            }
-        fi
-
-        if [[ $REPLY =~ ^[Yy]$ ]]; then
-            # Backup existing chezmoi directory
-            local backup_dir="$HOME/.local/share/chezmoi.backup.$(date +%Y%m%d_%H%M%S)"
-            mv "$HOME/.local/share/chezmoi" "$backup_dir"
-            log_info "Existing chezmoi directory backed up to: $backup_dir"
-        else
-            log_info "Skipping chezmoi initialization"
+        if ! confirm "Would you like to try again?"; then
+            log_warning "Continuing without a verified 1Password CLI integration"
+            log_info "You can test it later with: op account list"
             return 0
         fi
+    done
+}
+
+# ─── mise ───────────────────────────────────────────────────────────────────
+
+install_mise() {
+    # The official installer puts mise in ~/.local/bin
+    export PATH="$HOME/.local/bin:$PATH"
+
+    if command_exists mise; then
+        log_success "mise is already installed ($(mise --version 2>/dev/null || echo unknown))"
+        return 0
     fi
 
-    log_info "Initializing chezmoi with dotfiles repository..."
-    if chezmoi init --apply gperdomor/dotfiles; then
-        echo
-        log_success "Dotfiles initialized and applied successfully!"
-    else
-        log_error "Failed to initialize dotfiles"
-        log_info "You can manually run: chezmoi init --apply gperdomor/dotfiles"
-        return 1
+    echo
+    log_info "Installing mise..."
+    if ! curl -fsSL https://mise.run | sh; then
+        log_error "Failed to install mise"
+        exit 1
     fi
+
+    if ! command_exists mise; then
+        log_error "mise was installed but could not be found in PATH"
+        exit 1
+    fi
+    log_success "mise installed successfully ($(mise --version))"
+}
+
+bootstrap_dotfiles() {
+    echo
+    log_info "Bootstrapping dotfiles with mise..."
+
+    if ! mise bootstrap \
+        --from "$DOTFILES_REPO" \
+        --from-dir "$DOTFILES_DIR" \
+        --config-dir "$MISE_CONFIG_DIR"; then
+        log_error "mise bootstrap failed"
+        log_info "Re-run it manually with:"
+        log_info "  mise bootstrap --from $DOTFILES_REPO --from-dir $DOTFILES_DIR --config-dir $MISE_CONFIG_DIR --prompt-vars"
+        exit 1
+    fi
+    log_success "Dotfiles bootstrapped successfully"
 }
 
 # ─── Main ───────────────────────────────────────────────────────────────────
@@ -328,8 +334,9 @@ main() {
     install_1password_cli
     setup_1password
 
-    # Initialize dotfiles
-    initialize_dotfiles
+    # mise + dotfiles
+    install_mise
+    bootstrap_dotfiles
 
     show_script_header "✅ Installation script completed successfully!"
 
