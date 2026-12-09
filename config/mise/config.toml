@@ -112,18 +112,18 @@ run = "node --version"
 
 [dotfiles]
 root = "{{ vars.repos_dir}}/github.com/gperdomor/dotfiles"
-"~/.config/ghostty/config.ghostty" = { source = "{{ dotfiles.root}}/config/ghostty/config.ghostty", mode = "symlink" }
-"~/.config/npm/.npmrc" = { source = "{{ dotfiles.root}}/config/npm/npmrc.tera", mode = "template" }
-"~/.config/starship/config.toml" = { source = "{{ dotfiles.root}}/config/starship/config.toml", mode = "symlink" }
-"~/.gitconfig" = { source = "{{ dotfiles.root}}/config/git/config.tera", mode = "template" }
-"~/.gitingore" = { source = "{{ dotfiles.root}}/config/git/ignore", mode = "symlink" }
-"~/.zprofile" = { source = "{{ dotfiles.root}}/home/zprofile.tera", mode = "template" }
-"~/.zshenv" = { source = "{{ dotfiles.root}}/home/zshenv.tera", mode = "template" }
-"~/.zshrc" = { source = "{{ dotfiles.root}}/home/zshrc", mode = "symlink" }
+"~/.config/ghostty/config.ghostty" = { source = "{{ dotfiles.root }}/config/ghostty/config.ghostty", mode = "symlink" }
+"~/.config/npm/.npmrc" = { source = "{{ dotfiles.root }}/config/npm/npmrc.tera", mode = "template" }
+"~/.config/starship/config.toml" = { source = "{{ dotfiles.root }}/config/starship/config.toml", mode = "symlink" }
+"~/.gitconfig" = { source = "{{ dotfiles.root }}/config/git/config.tera", mode = "template" }
+"~/.gitingore" = { source = "{{ dotfiles.root }}/config/git/ignore", mode = "symlink" }
+"~/.zprofile" = { source = "{{ dotfiles.root }}/home/zprofile.tera", mode = "template" }
+"~/.zshenv" = { source = "{{ dotfiles.root }}/home/zshenv.tera", mode = "template" }
+"~/.zshrc" = { source = "{{ dotfiles.root }}/home/zshrc", mode = "symlink" }
 # ssh configuration files
-"~/.allowed_signers" = { source = "{{ dotfiles.root}}/config/ssh/allowed_signers.tera", mode = "template" }
-"~/.ssh/github.pub" = { source = "{{ dotfiles.root}}/config/ssh/github.pub.tera", mode = "template" }
-"~/.ssh/gitlab.pub" = { source = "{{ dotfiles.root}}/config/ssh/gitlab.pub.tera", mode = "template" }
+"~/.allowed_signers" = { source = "{{ dotfiles.root }}/config/ssh/allowed_signers.tera", mode = "template" }
+"~/.ssh/github.pub" = { source = "{{ dotfiles.root }}/config/ssh/github.pub.tera", mode = "template" }
+"~/.ssh/gitlab.pub" = { source = "{{ dotfiles.root }}/config/ssh/gitlab.pub.tera", mode = "template" }
 # 1Password SSH agent configuration
 "~/.config/1Password/ssh/agent.toml/additional-vaults" = { block = '''
 [[ssh-keys]]
