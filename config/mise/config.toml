@@ -111,7 +111,7 @@ identity_agent = "1password"
 run = "node --version"
 
 [dotfiles]
-root = "{{ vars.repos_dir}}/github.com/gperdomor/dotfiles"
+root = "~/.dotfiles"
 "~/.config/ghostty/config.ghostty" = { source = "{{ dotfiles.root }}/config/ghostty/config.ghostty", mode = "symlink" }
 "~/.config/npm/.npmrc" = { source = "{{ dotfiles.root }}/config/npm/npmrc.tera", mode = "template" }
 "~/.config/starship/config.toml" = { source = "{{ dotfiles.root }}/config/starship/config.toml", mode = "symlink" }
