@@ -19,7 +19,7 @@ The script is interactive and safe to re-run. It:
 1. Installs build prerequisites (Linux only: apt, dnf or pacman).
 2. Installs [Homebrew](https://brew.sh), which also installs the Xcode Command Line Tools on macOS.
 3. Asks you to sign in to the Mac App Store (macOS only), so `mas` apps can install.
-4. Installs the 1Password app and CLI, then waits until you enable **Settings → Developer → Integrate with 1Password CLI** and **Use the SSH Agent**. Templates read keys with `op read`, so this must work before bootstrap.
+4. Installs the 1Password app and CLI, then waits until you enable **Settings → Developer → Integrate with 1Password CLI** and **Use the SSH Agent**. On macOS, also enable **Data shared by 1Password Browser Helper and affiliated apps** for your terminal app in **System Settings → Privacy & Security → Files and Folders**. Templates read keys with `op read`, so this must work before bootstrap.
 5. Installs mise with the official installer.
 6. Runs `mise bootstrap`, which clones this repo to `~/.dotfiles`, links `~/.config/mise` to `~/.dotfiles/config/mise`, asks for the [variables](#variables) and applies everything.
 

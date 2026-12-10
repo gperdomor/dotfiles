@@ -214,6 +214,10 @@ setup_1password() {
     echo "  3. Go to Settings → Developer"
     echo "  4. Enable 'Integrate with 1Password CLI'"
     echo "  5. Enable 'Use the SSH Agent'"
+    if [[ "$OS" == "macos" ]]; then
+        echo "  6. In macOS System Settings → Privacy & Security → Files and Folders → Terminal,"
+        echo "     enable 'Data shared by 1Password Browser Helper and affiliated apps'"
+    fi
     echo
 
     while true; do
@@ -231,6 +235,10 @@ setup_1password() {
         echo "  • Make sure the 1Password desktop app is running and unlocked"
         echo "  • Verify CLI integration is enabled in Settings → Developer"
         echo "  • Check that you're signed in to at least one account"
+        if [[ "$OS" == "macos" ]]; then
+            echo "  • Allow your terminal app access to 'Data shared by 1Password Browser Helper and affiliated apps'"
+            echo "    in System Settings → Privacy & Security → Files and Folders"
+        fi
         echo
 
         if ! confirm "Would you like to try again?"; then
