@@ -1,352 +1,127 @@
-# 🏠 dotfiles
+# dotfiles
 
-> Personal dotfiles managed with [Chezmoi](https://chezmoi.io) for automated macOS development environment setup
+Personal machine setup and dotfiles, managed with [mise](https://mise.jdx.dev) (`mise bootstrap` + `[dotfiles]`), with secrets and SSH keys served by [1Password](https://1password.com).
 
-[![macOS](https://img.shields.io/badge/macOS-Sequoia%2B-blue?logo=apple)](https://www.apple.com/macos/)
-[![Chezmoi](https://img.shields.io/badge/Chezmoi-Latest-green?logo=git)](https://chezmoi.io)
+[![CI](https://github.com/gperdomor/dotfiles/actions/workflows/ci.yml/badge.svg)](https://github.com/gperdomor/dotfiles/actions/workflows/ci.yml)
 [![1Password](https://img.shields.io/badge/1Password-CLI%20Integration-0099cc?logo=1password)](https://1password.com/downloads/command-line/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-This repository contains my complete development environment configuration and automation scripts. It provides a **zero-touch setup** for macOS machines with all the tools, applications, and configurations needed for modern development work.
+## Quick start
 
-## ✨ Features
-
-- 🚀 **One-command setup** - Complete environment setup with a single curl command
-- 🔐 **Secure secret management** - Deep integration with 1Password for all sensitive data
-- 📦 **Automated package management** - Homebrew with curated application selection
-- ⚡ **Enhanced shell experience** - Oh My Zsh with productivity plugins and themes
-- 🛠️ **Pre-configured development tools** - Git, Docker, npm, and modern CLI utilities
-- 🎨 **Modern terminal setup** - Ghostty terminal with Starship/Oh My Posh theming
-- 🔄 **Idempotent installation** - Safe to run multiple times, updates existing setup
-- 🏢 **Enterprise-ready** - Support for corporate GitLab and private registries
-
-## 🛠️ What's Included
-
-### 🖥️ Applications & Tools
-
-- **Terminal Emulator**: [Ghostty](https://ghostty.org/) - Modern, fast terminal
-- **Development Environment**: [JetBrains Toolbox](https://www.jetbrains.com/toolbox-app/), [Visual Studio Code](https://code.visualstudio.com/), [Docker](https://www.docker.com/), [Postman](https://www.postman.com/)
-- **Version Control**: [Git](https://git-scm.com/), [GitHub CLI](https://cli.github.com/), [Tower](https://www.git-tower.com/)
-- **Productivity Tools**: [1Password](https://1password.com/), [Notion](https://www.notion.so/), [Microsoft Teams](https://www.microsoft.com/microsoft-teams/)
-- **Utilities**: [AppCleaner](https://freemacsoft.net/appcleaner/), [Keka](https://www.keka.io/), [TablePlus](https://tableplus.com/)
-- **Development Tools**: [mise](https://mise.jdx.dev) - Modern runtime manager for Node.js, Go, Rust, and more
-- **CLI Tools**: [fzf](https://github.com/junegunn/fzf), [zoxide](https://github.com/ajeetdsouza/zoxide), [jq](https://stedolan.github.io/jq/), [fastfetch](https://github.com/fastfetch-cli/fastfetch)
-- **Fonts**: Nerd Fonts collection (JetBrains Mono, Fira Code, Cascadia Code)
-- **Package Managers**: [Homebrew](https://brew.sh/) for system packages
-- For a full list of apps and tools check the [`Brewfile`](Brewfile) file
-
-### 🐚 Shell Configuration
-
-- **Framework**: [Oh My Zsh](https://ohmyz.sh/) with productivity plugins
-- **Prompts**: [Oh My Posh](https://ohmyposh.dev) for Ghostty Terminal and [Starship](https://starship.rs/) for Apple Terminal
-- **Plugins**: Auto-suggestions, syntax highlighting, completions
-- **Integration**: 1Password CLI for secure secret management
-
-### 💻 Development Environment
-
-- **Git**: Advanced configuration with signing, aliases, and URL rewriting
-- **npm**: Multi-registry support with 1Password token integration
-- **SSH**: 1Password SSH agent integration for seamless authentication
-- **Docker**: Registry authentication for private repositories
-- **GitLab**: Corporate GitLab integration with PAT management
-- **Runtime Management**: [mise](https://mise.jdx.dev) for managing programming language versions
-  - **Node.js**: Latest LTS version with Corepack enabled
-  - **Go**: Latest stable version for modern Go development
-  - **Rust**: Latest version with cargo and rustup integration
-  - **Auto-switching**: Project-specific versions via `.mise.toml` files
-
-## 🚀 Quick Setup
-
-### 📋 Prerequisites
-
-- **macOS** (Intel or Apple Silicon)
-- **Internet connection** for downloads
-- **Administrator privileges** for system modifications
-
-### ⚡ One-Command Installation
-
-Run this command in Terminal to set up everything automatically:
+On a fresh macOS (or Linux) machine:
 
 ```bash
-curl -sfL https://raw.githubusercontent.com/gperdomor/dotfiles/main/.install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gperdomor/dotfiles/main/install.sh | bash
 ```
 
-### 🔧 What This Does
+The script is interactive and safe to re-run. It:
 
-The installation script will automatically:
+1. Installs build prerequisites (Linux only: apt, dnf or pacman).
+2. Installs [Homebrew](https://brew.sh), which also installs the Xcode Command Line Tools on macOS.
+3. Asks you to sign in to the Mac App Store (macOS only), so `mas` apps can install.
+4. Installs the 1Password app and CLI, then waits until you enable **Settings → Developer → Integrate with 1Password CLI** and **Use the SSH Agent**. Templates read keys with `op read`, so this must work before bootstrap.
+5. Installs mise with the official installer.
+6. Runs `mise bootstrap`, which clones this repo to `~/.dotfiles`, links `~/.config/mise` to `~/.dotfiles/config/mise`, asks for the [variables](#variables) and applies everything.
 
-1. ✅ **Install Xcode Command Line Tools** - Required for development
-2. 🍺 **Install Homebrew** - The missing package manager for macOS
-3. 🔐 **Install 1Password** - Password manager with CLI integration for secure secret management
-4. 📦 **Install Chezmoi** - Dotfiles manager for configuration sync
-5. 🛠️ **Install Development Tools** - Git, Mise, and essential utilities
-6. 🏠 **Clone & Apply Dotfiles** - Download and configure your environment
+## What bootstrap applies
 
-### 🕒 Installation Time
+All of it is declared in [config/mise/](config/mise/):
 
-- **Fresh installation**: ~15-30 minutes (depending on internet speed)
-- **Updates/Re-runs**: ~2-5 minutes
+| Part | Where | What |
+| --- | --- | --- |
+| Tools | `config.toml` `[tools]` | `gh`, `go`, `node` (and global npm CLIs installed after Node) |
+| Packages | `config.toml`, `config.macos.toml` `[bootstrap.packages]` | Homebrew formulae everywhere; casks, fonts and Mac App Store apps on macOS only |
+| Command Line Tools | `config.macos.toml` `[bootstrap.macos]` | Xcode CLT without the GUI dialog |
+| Repositories | `config.toml` `[bootstrap.repos]` | Personal repos cloned under `repos_dir` |
+| SSH | `config.toml` `[bootstrap.ssh]` | Host entries for GitHub/GitLab using the 1Password SSH agent |
+| Shell activation | `config.toml` `[bootstrap.mise_shell_activate]` | `mise activate` blocks in the zsh files |
+| Dotfiles | `config.toml` `[dotfiles]` | See below |
 
-## 📁 Repository Structure
+`config.macos.toml` is loaded only on macOS because [miserc.toml](config/mise/miserc.toml) sets `auto_env = true`.
 
-```
-📦 dotfiles
-├── 📄 Brewfile                                        # Homebrew packages and applications
-├── 📄 LICENSE                                         # MIT License
-├── 📄 README.md                                       # This file
-├── 📄 .chezmoiignore                                  # Files to ignore during apply
-├── 📄 .chezmoi.toml.tmpl                              # Chezmoi configuration template
-├── 📄 .install.sh                                     # Main installation script
-│
-├── 🔧 Configuration Files
-├── 📄 dot_allowed_signers.tmpl                        # Git allowed signers template
-├── 📄 dot_default-npm-packages                        # Default npm packages for new Node.js versions
-├── 📄 dot_gitconfig.tmpl                              # Git configuration template with 1Password integration
-├── 📄 dot_gitignore                                   # Global Git ignore patterns
-├── 📄 dot_npmrc.tmpl                                  # npm configuration with 1Password token integration
-├── 📄 dot_zprofile                                    # Zsh profile for environment setup
-├── 📄 dot_zshrc                                       # Zsh configuration and aliases
-│
-├── 📁 dot_config/                                     # Application configurations
-│   ├── 📄 starship.toml                               # Starship prompt configuration
-│   ├── 📁 ghostty/                                    # Ghostty terminal configuration
-│   │   └── 📄 config                                  # Ghostty settings
-│   ├── 📁 mise/                                       # Mise development environment manager
-│   │   └── 📄 config.toml                             # Mise configuration
-│   └── 📁 ohmyposh/                                   # Oh My Posh theme configuration
-│       └── 📄 theme.toml                              # Oh My Posh theme settings
-│
-├── 📁 private_dot_ssh/                                # SSH configuration (private)
-│   ├── 📄 private_config                              # SSH client configuration
-│   ├── 📄 private_github.pub.tmpl                     # GitHub SSH public key template
-│   └── 📄 private_gitlab.pub.tmpl                     # GitLab SSH public key template
-│
-└── 🔧 Setup Scripts
-    ├── 📄 run_once_install_ohmyzsh.sh                 # Oh My Zsh setup with plugins and themes
-    ├── � run_once_after_create-developer-dir.sh     # Create Developer directory and clone repos
-    ├── 📄 run_onchange_after_docker-login.sh.tmpl    # Docker registry authentication
-    ├── 📄 run_onchange_after_setup-system-settings.sh # macOS system preferences configuration
-    ├── � run_onchange_install-homebrew-packages.sh.tmpl # Homebrew package installation
-    └── � run_onchange_mise-install.sh.tmpl           # Mise tool version management
-```
+### Dotfiles
 
-### 📋 File Types Explanation
+| Target | Source | Mode |
+| --- | --- | --- |
+| `~/.zshenv`, `~/.zprofile` | [home/](home/) `*.tera` | template |
+| `~/.zshrc` | [home/zshrc](home/zshrc) | symlink |
+| `~/.npmrc` | [home/npmrc.tera](home/npmrc.tera) | template |
+| `~/.config/git/config` | [config/git/config.tera](config/git/config.tera) | template |
+| `~/.config/git/ignore` | [config/git/ignore](config/git/ignore) | symlink |
+| `~/.config/ghostty/config.ghostty` | [config/ghostty/](config/ghostty/) | symlink |
+| `~/.config/starship/config.toml` | [config/starship/](config/starship/) | symlink |
+| `~/.allowed_signers`, `~/.ssh/{github,gitlab}.pub` | [config/ssh/](config/ssh/) `*.tera` | template (keys read from 1Password) |
+| `~/.config/1Password/ssh/agent.toml` | inline block | adds the `Engineering` vault to the SSH agent |
 
-- **`dot_*`**: Files that become dotfiles (`.filename`) in your home directory
-- **`private_*`**: Files with restricted permissions (600) for security
-- **`*.tmpl`**: Template files that use 1Password and other data sources
-- **`run_once_*`**: Scripts that run only once during initial setup
-- **`run_onchange_*`**: Scripts that run when their content or dependencies change
+Symlinked files can be edited in place; changes land in the repo. Templates must be edited in the repo and re-rendered with `mise dot apply`.
 
-## 🔐 Security & Secrets Management
+### Git highlights
 
-This setup uses **1Password as the central secret store**, ensuring no sensitive data is committed to version control:
+- Commits signed with an SSH key through 1Password (`op-ssh-sign`), verified against `~/.allowed_signers`.
+- `delta` as pager, `zdiff3` conflicts, `histogram` diffs, rebase on pull, `rerere`, auto-setup of remotes.
+- `https://github.com/` and `https://gitlab.com/` rewritten to SSH.
 
-### 🔑 Integrated Secrets
+## Variables
 
-- **NPM Tokens**: Private registry authentication via 1Password
-- **Docker Registry**: Container registry credentials
-- **SSH Keys**: 1Password SSH agent for seamless authentication
-- **API Tokens**: GitLab, GitHub, and other service tokens
+Prompted once by `--prompt-vars` and saved in mise's state directory, not in the repo:
 
-### 🛡️ Security Features
+| Variable | Default | Used by |
+| --- | --- | --- |
+| `name` | (required) | git, npm |
+| `email` | (required) | git, npm |
+| `github_profile` | `https://github.com/gperdomor` | npm `init-author-url` |
+| `repos_dir` | `~/Developer` | `[bootstrap.repos]` |
 
-- **No hardcoded secrets** in repository
-- **Encrypted credential storage** via 1Password
-- **SSH key management** with biometric unlock
-- **Automatic token rotation** support
+## 1Password items
 
-### 📝 Adding New Secrets
+Templates expect these items in a vault named `Engineering`:
+
+| Item | Fields |
+| --- | --- |
+| `Commit Signing Key` | `public_key`, `title` |
+| `GitHub SSH Key` | `public_key` |
+| `GitLab SSH Key` | `public_key` |
+| `GitHub` | `username` |
+| `GitLab` | `username` |
+
+Only public keys and usernames are read; private keys never leave 1Password.
+
+## Day-to-day
 
 ```bash
-# Store a new secret in 1Password
-op item create --category=password --title="My API Token" --vault="Personal" password="your-secret-here"
-
-# Use in dotfiles template
-echo "{{ onepasswordRead \"op://Personal/My API Token/password\" }}"
+mise bootstrap status          # state of every bootstrap part
+mise bootstrap plan            # what applying would change
+mise bootstrap --update        # pull this repo, refresh packages, apply
+mise dot diff                  # what `mise dot apply` would change
+mise dot apply                 # re-render templates and fix links
+mise bootstrap packages use brew:<name>   # add and install a package
 ```
 
-## 🔄 Maintenance & Updates
+Rendering templates runs `op read`, so keep 1Password unlocked.
 
-### 📥 Updating Dotfiles
+## Layout
 
-```bash
-# Update to latest dotfiles version
-chezmoi update
-
-# Manual update process
-chezmoi git pull && chezmoi apply
-
-# Update only specific files
-chezmoi apply ~/.zshrc ~/.gitconfig
+```
+.
+├── .github/                # CI (shellcheck, tombi) and Dependabot
+├── config/
+│   ├── mise/               # linked to ~/.config/mise
+│   │   ├── config.toml         # tools, packages, repos, ssh, dotfiles, vars
+│   │   ├── config.macos.toml   # macOS-only packages and settings
+│   │   └── miserc.toml         # enables platform config files
+│   ├── git/                # git config template and global ignore
+│   ├── ssh/                # public key and allowed signers templates
+│   ├── ghostty/            # terminal config
+│   └── starship/           # prompt config
+├── home/                   # zsh and npm files for $HOME
+└── install.sh              # bootstrap script for a fresh machine
 ```
 
-### ✏️ Making Changes
+## Platform support
 
-```bash
-# Edit configuration files
-chezmoi edit ~/.zshrc          # Edit shell configuration
-chezmoi edit ~/.gitconfig      # Edit Git configuration
-chezmoi edit ~/.npmrc          # Edit npm configuration
+macOS is the primary target. Linux runs the installer and the cross-platform parts (tools, formulae, git, shell); casks, fonts and App Store apps are skipped. The 1Password app may need a manual install on Linux.
 
-# Edit templates with data
-chezmoi edit --apply ~/.zshrc  # Edit and apply immediately
-
-# View differences before applying
-chezmoi diff
-
-# Apply all changes
-chezmoi apply
-```
-
-### 📦 Managing Packages
-
-```bash
-# Add new Homebrew package
-echo 'brew "package-name"' >> ~/.local/share/chezmoi/Brewfile
-chezmoi apply
-
-# Update all packages
-brew update && brew upgrade && brew cleanup
-
-# Install new cask application
-echo 'cask "app-name"' >> ~/.local/share/chezmoi/Brewfile
-chezmoi apply
-```
-
-### 🔧 Troubleshooting
-
-```bash
-# Check chezmoi status
-chezmoi status
-
-# Verify 1Password integration
-op account list
-
-# Re-run specific scripts
-chezmoi execute-template < ~/.local/share/chezmoi/run_once_install_ohmyzsh.sh
-
-# Reset and re-apply everything
-chezmoi init --force && chezmoi apply
-```
-
-## 🚨 Common Issues & Solutions
-
-### Issue: 1Password CLI not working
-
-```bash
-# Solution 1: Check if 1Password app is running
-open -a "1Password"
-
-# Solution 2: Re-enable CLI integration
-# Go to 1Password → Settings → Developer → Enable CLI integration
-
-# Solution 3: Test connection
-op account list
-```
-
-### Issue: Homebrew packages not installing
-
-```bash
-# Solution: Update Homebrew and retry
-brew update
-brew doctor
-chezmoi apply
-```
-
-### Issue: Git signing not working
-
-```bash
-# Solution: Check SSH key configuration
-ssh-add -l                          # List loaded keys
-git config --get user.signingkey    # Check signing key
-git log --show-signature -1         # Verify last commit signature
-```
-
-## 🤝 Contributing & Customization
-
-### 🍴 Fork for Personal Use
-
-This is a personal dotfiles repository, but you're welcome to:
-
-1. **Fork the repository** and adapt it to your needs
-2. **Use as inspiration** for your own dotfiles setup
-3. **Submit issues** if you find bugs or have questions
-4. **Suggest improvements** via pull requests
-
-### 🔧 Customization Guide
-
-```bash
-# 1. Fork this repository on GitHub
-# 2. Clone your fork
-chezmoi init --apply your-username/dotfiles
-
-# 3. Customize configurations
-chezmoi edit ~/.zshrc          # Add your aliases and functions
-chezmoi edit Brewfile          # Add your preferred applications
-chezmoi edit ~/.gitconfig      # Update with your information
-
-# 4. Commit and push changes
-chezmoi git add .
-chezmoi git commit -m "Customize for my setup"
-chezmoi git push
-```
-
-### 📝 Adding Your Own Scripts
-
-```bash
-# Add one-time setup scripts
-chezmoi add --template run_once_your_script.sh
-
-# Add scripts that run when files change
-chezmoi add --template run_onchange_your_updates.sh
-
-# Add data for templates
-chezmoi edit-config  # Edit .chezmoi.toml to add custom data
-```
-
-## 🌟 Inspiration & Credits
-
-This dotfiles setup is inspired by and builds upon:
-
-- **[Chezmoi Documentation](https://chezmoi.io)** - The amazing dotfiles manager
-- **[Homebrew](https://brew.sh)** - Package management for macOS
-- **[Oh My Zsh](https://ohmyz.sh)** - Framework for Zsh configuration
-- **[1Password CLI](https://developer.1password.com/docs/cli/)** - Secure secret management
-- **[Dotfiles Community](https://dotfiles.github.io/)** - Best practices and inspiration
-
-Special thanks to the open-source community for creating these fantastic tools!
-
-## 📚 Additional Resources
-
-### 📖 Documentation & Learning
-
-- **[Chezmoi User Guide](https://chezmoi.io/user-guide/)** - Comprehensive dotfiles management
-- **[1Password CLI Reference](https://developer.1password.com/docs/cli/reference/)** - Command reference
-- **[Homebrew Documentation](https://docs.brew.sh)** - Package management
-- **[Oh My Zsh Wiki](https://github.com/ohmyzsh/ohmyzsh/wiki)** - Shell configuration
-- **[Starship Configuration](https://starship.rs/config/)** - Prompt customization
-
-### 🔗 Related Projects
-
-- **[Awesome Dotfiles](https://github.com/webpro/awesome-dotfiles)** - Curated list of dotfiles resources
-- **[macOS Defaults](https://github.com/kevinSuttle/macOS-Defaults)** - System configuration options
-- **[Homebrew Bundle](https://github.com/Homebrew/homebrew-bundle)** - Brewfile documentation
-
-### 🛠️ Tools Used
-
-- **[Chezmoi](https://chezmoi.io)** - Dotfiles manager
-- **[1Password](https://1password.com)** - Password and secret management
-- **[Homebrew](https://brew.sh)** - macOS package manager
-- **[Oh My Zsh](https://ohmyz.sh)** - Zsh framework
-- **[Starship](https://starship.rs)** - Cross-shell prompt
-- **[Ghostty](https://ghostty.org)** - Modern terminal emulator
-- **[Mise](https://mise.jdx.dev)** - The front-end to your dev env
-- And many more...
-
----
-
-## 📄 License
+## License
 
 This project is released under the **[MIT License](LICENSE)**.
 

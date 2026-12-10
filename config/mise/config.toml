@@ -1,0 +1,75 @@
+[tools]
+gh = "latest"
+go = "latest"
+node = { version = "26", postinstall = "npm -g i @nestjs/cli autocannon corepack create-nx-workspace depcheck eslint knip npm-check-updates nx oxfmt oxlint prettier vite-plus" }
+
+[bootstrap.mise_shell_activate]
+zsh = true
+
+[bootstrap.packages]
+### Formulae
+# "brew:cloc" = "latest"  # Statistics utility to count lines of code
+"brew:fastfetch" = "latest"
+"brew:git-delta" = "latest"
+"brew:git" = "latest"
+"brew:gitlab-runner" = "latest"
+"brew:glab" = "latest"
+"brew:gpg" = "latest"
+# "brew:k6" = "latest"  # Modern load testing tool, using Go and JavaScript
+# "brew:krunkit" = "latest"  # A CLI tool to start Linux KVM or macOS Hypervisor framework virtual machines using the libkrun platform.
+"brew:msedit" = "latest"
+"brew:anomalyco/tap/opencode-v2" = "latest"
+"brew:podman" = "latest"
+"brew:starship" = "latest"
+# "brew:tinygo-org/tools/tinygo" = "latest"
+"brew:tombi" = "latest"
+
+[bootstrap.repos]
+"{{ vars.repos_dir}}/github.com/gperdomor/oss" = { url = "https://github.com/gperdomor/oss.git" }
+
+[bootstrap.ssh.config."github.com"]
+hostname = "github.com"
+identity_file = "~/.ssh/github.pub"
+identities_only = true
+
+[bootstrap.ssh.config."gitlab.com"]
+hostname = "gitlab.com"
+identity_file = "~/.ssh/gitlab.pub"
+identities_only = true
+
+[bootstrap.ssh.config."*"]
+identity_agent = "1password"
+
+[tasks.bootstrap]
+run = '''
+node --version
+go version
+'''
+
+[dotfiles]
+"~/.config/ghostty/config.ghostty" = { source = "~/.dotfiles/config/ghostty/config.ghostty", mode = "symlink" }
+"~/.config/git/config" = { source = "~/.dotfiles/config/git/config.tera", mode = "template" }
+"~/.config/git/ignore" = { source = "~/.dotfiles/config/git/ignore", mode = "symlink" }
+"~/.config/starship/config.toml" = { source = "~/.dotfiles/config/starship/config.toml", mode = "symlink" }
+"~/.npmrc" = { source = "~/.dotfiles/home/npmrc.tera", mode = "template" }
+"~/.zprofile" = { source = "~/.dotfiles/home/zprofile.tera", mode = "template" }
+"~/.zshenv" = { source = "~/.dotfiles/home/zshenv.tera", mode = "template" }
+"~/.zshrc" = { source = "~/.dotfiles/home/zshrc", mode = "symlink" }
+# ssh configuration files
+"~/.allowed_signers" = { source = "~/.dotfiles/config/ssh/allowed_signers.tera", mode = "template" }
+"~/.ssh/github.pub" = { source = "~/.dotfiles/config/ssh/github.pub.tera", mode = "template" }
+"~/.ssh/gitlab.pub" = { source = "~/.dotfiles/config/ssh/gitlab.pub.tera", mode = "template" }
+# 1Password SSH agent configuration
+"~/.config/1Password/ssh/agent.toml/additional-vaults" = { block = '''
+[[ssh-keys]]
+vault = "Engineering"
+''' }
+
+[vars]
+name = { prompt = "What is your name?", required = true }
+email = { prompt = "What is your email?", required = true }
+github_profile = { prompt = "What is your GitHub profile URL?", default = "https://github.com/gperdomor" }
+repos_dir = { prompt = "Where should repositories be cloned?", default = "~/Developer" }
+
+[settings]
+idiomatic_version_file_enable_tools = ["node"]

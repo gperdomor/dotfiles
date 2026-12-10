@@ -1,0 +1,2 @@
+# Load platform config files such as config.macos.toml
+auto_env = true

@@ -1,0 +1,2 @@
+{{ exec(command='op read "op://Engineering/GitHub/username"') }} {{ exec(command='op read "op://Engineering/Commit Signing Key/public_key"') }}
+{{ exec(command='op read "op://Engineering/GitLab/username"') }} {{ exec(command='op read "op://Engineering/Commit Signing Key/public_key"') }}

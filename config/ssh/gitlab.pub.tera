@@ -1,0 +1,1 @@
+{{ exec(command='op read "op://Engineering/GitLab SSH Key/public_key"') }}

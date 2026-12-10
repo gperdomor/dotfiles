@@ -1,0 +1,8 @@
+{
+    "files.associations": {
+        "*.tera": "tera-properties",
+        "zshrc": "shellscript",
+        "zshenv.tera": "tera-shell",
+        "zprofile.tera": "tera-shell"
+    }
+}
