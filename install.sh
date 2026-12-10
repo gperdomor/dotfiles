@@ -270,11 +270,20 @@ bootstrap_dotfiles() {
     echo
     log_info "Bootstrapping dotfiles with mise..."
 
+    # With `curl ... | bash`, stdin is the script itself, so mise's
+    # --prompt-vars would not wait for input. Read prompts from the terminal.
+    local tty_in=/dev/stdin
+    if [[ -r /dev/tty ]]; then
+        tty_in=/dev/tty
+    else
+        log_warning "No terminal available: mise cannot prompt for variables"
+    fi
+
     if ! mise bootstrap \
         --from "$DOTFILES_REPO" \
         --from-dir "$DOTFILES_DIR" \
         --config-dir "$MISE_CONFIG_DIR" \
-        --prompt-vars; then
+        --prompt-vars < "$tty_in"; then
         log_error "mise bootstrap failed"
         log_info "Re-run it manually with:"
         log_info "  mise bootstrap --from $DOTFILES_REPO --from-dir $DOTFILES_DIR --config-dir $MISE_CONFIG_DIR --prompt-vars"
