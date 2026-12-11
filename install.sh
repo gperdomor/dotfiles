@@ -8,7 +8,8 @@
 #   3. Mac App Store sign-in (macOS only)
 #   4. 1Password app + 1Password CLI (via Homebrew)
 #   5. mise (official installer)
-#   6. mise bootstrap from the dotfiles repository
+#   6. mise bootstrap from the dotfiles repository (dotfiles skipped;
+#      apply them afterwards with `mise dot apply`)
 
 set -euo pipefail
 
@@ -291,10 +292,11 @@ bootstrap_dotfiles() {
         --from "$DOTFILES_REPO" \
         --from-dir "$DOTFILES_DIR" \
         --config-dir "$MISE_CONFIG_DIR" \
+        --skip dotfiles \
         --prompt-vars < "$tty_in"; then
         log_error "mise bootstrap failed"
         log_info "Re-run it manually with:"
-        log_info "  mise bootstrap --from $DOTFILES_REPO --from-dir $DOTFILES_DIR --config-dir $MISE_CONFIG_DIR --prompt-vars"
+        log_info "  mise bootstrap --from $DOTFILES_REPO --from-dir $DOTFILES_DIR --config-dir $MISE_CONFIG_DIR --skip dotfiles --prompt-vars"
         exit 1
     fi
     log_success "Dotfiles bootstrapped successfully"
@@ -336,9 +338,12 @@ main() {
     echo "  ✅ Homebrew"
     echo "  ✅ 1Password app and CLI"
     echo "  ✅ mise"
-    echo "  ✅ Dotfiles from $DOTFILES_REPO (in $DOTFILES_DIR)"
+    echo "  ✅ Dotfiles repo $DOTFILES_REPO bootstrapped in $DOTFILES_DIR (dotfiles not yet applied)"
     echo
     log_title "🚀 Next Steps:"
+    echo "  • Dotfiles were not applied, since existing files could conflict. Preview and apply them with:"
+    echo "      mise dot diff          # show what would change"
+    echo "      mise dot apply         # apply (add --force to overwrite conflicting files)"
     echo "  • Open a new terminal to load your new shell configuration"
     echo "  • Edit your configuration in $DOTFILES_DIR"
     echo

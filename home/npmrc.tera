@@ -1,5 +1,4 @@
 auth-type=web
-cache={{ xdg_cache_home }}/npm
 init-author-name={{ vars.name }}
 init-author-email={{ vars.email }}
 init-author-url={{ vars.github_profile }}
@@ -7,7 +6,6 @@ init-license=MIT
 init-version=0.1.0
 install-strategy=linked
 lockfile-version=3
-logs-dir={{ xdg_state_home }}/npm/logs
 save-exact=true
 sign-git-commit=true
 sign-git-tag=true

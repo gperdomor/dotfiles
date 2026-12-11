@@ -1,7 +1,7 @@
 [user]
 	name = {{ vars.name }}
 	email = {{ vars.email }}
-	signingkey = {{ exec(command='op read "op://Engineering/Commit Signing Key/public_key"') }} {{ exec(command='op read "op://Engineering/Commit Signing Key/title"') }}
+	signingkey = {{ exec(command='op read "op://Engineering/Commit Signing Key/public_key"') }}
 
 [protocol]
 	version = 2
