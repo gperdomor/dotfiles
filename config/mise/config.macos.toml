@@ -18,6 +18,7 @@
 "brew-cask:discord" = "latest"
 "brew-cask:firefox" = "latest"
 "brew-cask:ghostty" = "latest"
+"brew-cask:git-credential-manager" = "latest"
 "brew-cask:google-chrome" = "latest"
 "brew-cask:homebrew-app" = "latest"
 "brew-cask:iina" = "latest"
@@ -49,6 +50,6 @@
 "mas:361285480" = "latest"  # Keynote
 "mas:361304891" = "latest"  # Numbers
 "mas:361309726" = "latest"  # Pages
-"mas:497799835" = "latest"  # Xcode
+# "mas:497799835" = "latest"  # Xcode
 "mas:500154009" = "latest"  # Bitdefender Virus Scanner
 "mas:6746662575" = "latest"  # Pixelmator Pro

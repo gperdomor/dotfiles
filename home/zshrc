@@ -2,7 +2,9 @@
 eval "$(mise activate zsh)"
 # <<< mise:activate <<<
 
-eval "$(starship init zsh)"
+source <(fzf --zsh)
+eval "$(zoxide init zsh)"
+eval "$(sheldon source)"
 
 alias gs="git status --short"
 alias gc="git commit"
@@ -14,3 +16,5 @@ alias gd="git diff"
 alias gr="git restore"
 alias gp="git push"
 alias gu="git pull"
+
+eval "$(starship init zsh)"

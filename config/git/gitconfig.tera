@@ -93,8 +93,12 @@
 [help]
 	autocorrect = prompt
 
-[url "git@github.com:"]
-	insteadOf = https://github.com/
+[credential]
+	helper =
+	helper = /usr/local/share/gcm-core/git-credential-manager
 
-[url "git@gitlab.com:"]
-	insteadOf = https://gitlab.com/
+[credential "https://dev.azure.com"]
+	useHttpPath = true
+
+[includeIf "gitdir:{{ vars.repos_dir }}/"]
+	path = {{ xdg_config_home }}/git/gitconfig-url-overrides

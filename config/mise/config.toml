@@ -8,21 +8,27 @@ zsh = true
 
 [bootstrap.packages]
 ### Formulae
+"brew:bat" = "latest"
 # "brew:cloc" = "latest"  # Statistics utility to count lines of code
 "brew:fastfetch" = "latest"
+"brew:fd" = "latest"
+"brew:fzf" = "latest"
 "brew:git-delta" = "latest"
 "brew:git" = "latest"
 "brew:gitlab-runner" = "latest"
 "brew:glab" = "latest"
-"brew:gpg" = "latest"
+"brew:gnupg" = "latest"
 # "brew:k6" = "latest"  # Modern load testing tool, using Go and JavaScript
 # "brew:krunkit" = "latest"  # A CLI tool to start Linux KVM or macOS Hypervisor framework virtual machines using the libkrun platform.
 "brew:msedit" = "latest"
 "brew:anomalyco/tap/opencode-v2" = "latest"
 "brew:podman" = "latest"
+"brew:ripgrep" = "latest"
+"brew:sheldon" = "latest"
 "brew:starship" = "latest"
 # "brew:tinygo-org/tools/tinygo" = "latest"
 "brew:tombi" = "latest"
+"brew:zoxide" = "latest"
 
 [bootstrap.repos]
 "{{ vars.repos_dir}}/github.com/gperdomor/oss" = { url = "https://github.com/gperdomor/oss.git" }
@@ -48,22 +54,24 @@ go version
 
 [dotfiles]
 "~/.allowed_signers" = { source = "~/.dotfiles/home/allowed_signers.tera", mode = "template" }
-"~/.gitconfig" = { source = "~/.dotfiles/home/gitconfig.tera", mode = "template" }
-"~/.gitignore" = { source = "~/.dotfiles/home/gitignore", mode = "symlink" }
-"~/.npmrc" = { source = "~/.dotfiles/home/npmrc.tera", mode = "template" }
-"~/.zprofile" = { source = "~/.dotfiles/home/zprofile.tera", mode = "template" }
-"~/.zshenv" = { source = "~/.dotfiles/home/zshenv.tera", mode = "template" }
-"~/.zshrc" = { source = "~/.dotfiles/home/zshrc", mode = "symlink" }
-"~/.config/ghostty/config.ghostty" = { source = "~/.dotfiles/config/ghostty/config.ghostty", mode = "symlink" }
-"~/.config/starship/config.toml" = { source = "~/.dotfiles/config/starship/config.toml", mode = "symlink" }
-# ssh configuration files
-"~/.ssh/github.pub" = { source = "~/.dotfiles/config/ssh/github.pub.tera", mode = "template" }
-"~/.ssh/gitlab.pub" = { source = "~/.dotfiles/config/ssh/gitlab.pub.tera", mode = "template" }
 # 1Password SSH agent configuration
 "~/.config/1Password/ssh/agent.toml/additional-vaults" = { block = '''
 [[ssh-keys]]
 vault = "Engineering"
 ''' }
+"~/.config/ghostty/config.ghostty" = { source = "~/.dotfiles/config/ghostty/config.ghostty", mode = "symlink" }
+"~/.config/git/gitconfig-url-overrides" = { source = "~/.dotfiles/config/git/gitconfig-url-overrides", mode = "symlink" }
+"~/.config/sheldon/plugins.toml" = { source = "~/.dotfiles/config/sheldon/plugins.toml", mode = "symlink" }
+"~/.config/starship/config.toml" = { source = "~/.dotfiles/config/starship/config.toml", mode = "symlink" }
+"~/.gitconfig" = { source = "~/.dotfiles/config/git/gitconfig.tera", mode = "template" }
+"~/.gitignore" = { source = "~/.dotfiles/config/git/gitignore", mode = "symlink" }
+"~/.npmrc" = { source = "~/.dotfiles/home/npmrc.tera", mode = "template" }
+"~/.ssh/github.pub" = { source = "~/.dotfiles/config/ssh/github.pub.tera", mode = "template" }
+"~/.ssh/gitlab.pub" = { source = "~/.dotfiles/config/ssh/gitlab.pub.tera", mode = "template" }
+"~/.ssh/known_hosts" = { source = "~/.dotfiles/config/ssh/known_hosts", mode = "symlink" }
+"~/.zprofile/init" = { source = "~/.dotfiles/home/zprofile.tera", template = "tera" }
+"~/.zshenv" = { source = "~/.dotfiles/home/zshenv.tera", mode = "template" }
+"~/.zshrc" = { source = "~/.dotfiles/home/zshrc", mode = "symlink" }
 
 [vars]
 name = { prompt = "What is your name?", required = true }

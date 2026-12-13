@@ -1,8 +1,9 @@
 {
+    "editor.fontFamily": "'JetBrainsMono Nerd Font Mono'",
     "files.associations": {
         "*.tera": "tera-properties",
         "zshrc": "shellscript",
         "zshenv.tera": "tera-shell",
         "zprofile.tera": "tera-shell"
-    }
+    },
 }
