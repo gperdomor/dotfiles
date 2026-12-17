@@ -2,10 +2,18 @@
 eval "$(mise activate zsh)"
 # <<< mise:activate <<<
 
+eval "$(starship init zsh)"
+
 source <(fzf --zsh)
 eval "$(zoxide init zsh)"
 eval "$(sheldon source)"
 
+# zsh-history-substring-search configuration
+bindkey '^[[A' history-substring-search-up # or '\eOA'
+bindkey '^[[B' history-substring-search-down # or '\eOB'
+HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1
+
+# aliases
 alias gs="git status --short"
 alias gc="git commit"
 alias gi="git init"
@@ -16,5 +24,3 @@ alias gd="git diff"
 alias gr="git restore"
 alias gp="git push"
 alias gu="git pull"
-
-eval "$(starship init zsh)"
