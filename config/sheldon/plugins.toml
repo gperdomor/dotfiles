@@ -12,33 +12,46 @@
 
 shell = "zsh"
 
+# Template for deferring plugin loading with zsh-defer
 [templates]
 defer = "{{ hooks?.pre | nl }}{% for file in files %}zsh-defer source \"{{ file }}\"\n{% endfor %}{{ hooks?.post | nl }}"
 
-[plugins]
-[plugins.compinit]  # should be loaded before fzf-tab
-inline = "autoload -Uz compinit && compinit"
-
-[plugins.zsh-defer]  # Should be loaded before other plugins for optimal performance
+# 1. Deferred loading engine (must be loaded synchronously first)
+[plugins.zsh-defer]
 github = "romkatv/zsh-defer"
 
+# 2. Additional completions (added to fpath before compinit; do not execute heavy code)
+[plugins.zsh-completions]
+github = "zsh-users/zsh-completions"
+dir = "src"
+apply = ["fpath"]
+
+# 3. Zsh completion system initialization
+[plugins.compinit]
+inline = "autoload -Uz compinit && compinit"
+
+# 4. fzf-tab (must go immediately after compinit and before syntax-highlighting/autosuggestions)
+[plugins.fzf-tab]
+github = "Aloxaf/fzf-tab"
+apply = ["defer"]
+
+# 5. Alias reminders
+[plugins.zsh-you-should-use]
+github = "MichaelAquilina/zsh-you-should-use"
+apply = ["defer"]
+
+# 6. Automatic suggestions
 [plugins.zsh-autosuggestions]
 github = "zsh-users/zsh-autosuggestions"
 use = ["{{ name }}.zsh"]
 apply = ["defer"]
 
+# 7. Syntax highlighting (must come before history-substring-search)
 [plugins.zsh-syntax-highlighting]
 github = "zsh-users/zsh-syntax-highlighting"
 apply = ["defer"]
 
-[plugins.zsh-completions]
-github = "zsh-users/zsh-completions"
-apply = ["defer"]
-
+# 8. Substring history search (must be loaded last)
 [plugins.zsh-history-substring-search]
 github = "zsh-users/zsh-history-substring-search"
-apply = ["defer"]
-
-[plugins.fzf-tab]
-github = "Aloxaf/fzf-tab"
 apply = ["defer"]

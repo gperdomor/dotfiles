@@ -14,3 +14,8 @@ export STARSHIP_CONFIG="$XDG_CONFIG_HOME/starship/config.toml"
 
 export EDITOR="code --wait"
 export VISUAL="$EDITOR"
+
+export YSU_MESSAGE_POSITION="after"
+
+# zsh-history-substring-search
+export HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1

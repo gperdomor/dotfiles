@@ -5,13 +5,16 @@ eval "$(mise activate zsh)"
 eval "$(starship init zsh)"
 
 source <(fzf --zsh)
-eval "$(zoxide init zsh)"
+
+# 1. Load Sheldon plugins (adds zsh-completions/src to $fpath)
 eval "$(sheldon source)"
 
 # zsh-history-substring-search configuration
-bindkey '^[[A' history-substring-search-up # or '\eOA'
-bindkey '^[[B' history-substring-search-down # or '\eOB'
-HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1
+zsh-defer bindkey '^[[A' history-substring-search-up # or '\eOA'
+zsh-defer bindkey '^[[B' history-substring-search-down # or '\eOB'
+
+# Load zoxide for directory navigation
+eval "$(zoxide init zsh)"
 
 # aliases
 alias gs="git status --short"

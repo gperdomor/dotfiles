@@ -70,7 +70,7 @@ vault = "Engineering"
 "~/.ssh/gitlab.pub" = { source = "~/.dotfiles/config/ssh/gitlab.pub.tera", mode = "template" }
 "~/.ssh/known_hosts" = { source = "~/.dotfiles/config/ssh/known_hosts", mode = "symlink" }
 "~/.zprofile/init" = { source = "~/.dotfiles/home/zprofile.tera", template = "tera" }
-"~/.zshenv" = { source = "~/.dotfiles/home/zshenv.tera", mode = "template" }
+"~/.zshenv" = { source = "~/.dotfiles/home/zshenv", mode = "symlink" }
 "~/.zshrc" = { source = "~/.dotfiles/home/zshrc", mode = "symlink" }
 
 [vars]
