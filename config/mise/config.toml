@@ -20,6 +20,7 @@ zsh = true
 "brew:gnupg" = "latest"
 # "brew:k6" = "latest"  # Modern load testing tool, using Go and JavaScript
 # "brew:krunkit" = "latest"  # A CLI tool to start Linux KVM or macOS Hypervisor framework virtual machines using the libkrun platform.
+"brew:lazygit" = "latest"
 "brew:msedit" = "latest"
 "brew:anomalyco/tap/opencode-v2" = "latest"
 "brew:podman" = "latest"

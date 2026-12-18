@@ -2,8 +2,6 @@
 eval "$(mise activate zsh)"
 # <<< mise:activate <<<
 
-eval "$(starship init zsh)"
-
 source <(fzf --zsh)
 
 # 1. Load Sheldon plugins (adds zsh-completions/src to $fpath)
@@ -27,3 +25,5 @@ alias gd="git diff"
 alias gr="git restore"
 alias gp="git push"
 alias gu="git pull"
+
+eval "$(starship init zsh)"
